@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#040710">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#040710">
+<meta property="og:title" content="Giáng Sinh An Lành · bé Quỳnh">
+<meta property="og:description" content="Một cây thông Noel vẽ bằng từng dòng code và lá thư tay gửi riêng bé Quỳnh từ cavoixanh.">
+<title>Giáng Sinh An Lành · bé Quỳnh</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Dancing+Script:wght@600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- Màn mở đầu: Ngôi sao Giáng Sinh 3D ASCII — chạm để thắp sáng cây thông và mở nhạc hộp -->
+<section class="intro" id="intro" aria-labelledby="introTitle">
+  <canvas class="intro-sky" id="introSky" aria-hidden="true"></canvas>
+  <div class="intro-head">
+    <h1 id="introTitle"><span class="phrase">Giáng Sinh an lành,</span> <span class="recipient" id="introRecipient">bé Quỳnh</span></h1>
+  </div>
+
+  <div class="star-stage">
+    <button class="star-btn" id="starStartBtn" type="button" aria-label="Chạm vào ngôi sao để thắp sáng cây thông Giáng Sinh">
+      <canvas class="star-canvas" id="starCv" width="440" height="440" aria-hidden="true"></canvas>
+      <div class="star-sparks" id="starSparks" aria-hidden="true"></div>
+    </button>
+  </div>
+
+  <div class="intro-cue">
+    <div class="tap-cue">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="12" cy="12" r="3" fill="currentColor"/>
+        <circle cx="12" cy="12" r="7.5" stroke="currentColor" stroke-width="1.5" opacity="0.6"/>
+      </svg>
+      <span>Chạm vào ngôi sao để thắp sáng</span>
+    </div>
+    <p class="intro-copy" id="introCopy">Một cây thông Noel vẽ bằng từng dòng code từ cavoixanh · Bật âm lượng để nghe nhạc hộp.</p>
+  </div>
+</section>
+
+<main class="stage">
+  <canvas id="c" width="1080" height="1920" aria-label="Cây thông Noel 3D bằng ký tự ASCII"></canvas>
+
+  <nav class="dock" id="dock" aria-label="Điều khiển thiệp Giáng Sinh">
+    <button class="dock-btn" id="btnAudio" type="button" aria-pressed="true" aria-label="Bật hoặc tắt nhạc hộp" title="Bật / tắt nhạc">
+      <svg id="iconAudio" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M11 5L6 9H3v6h3l5 4V5Z"/>
+        <path id="iconAudioWaves" d="M15.5 8.5a5 5 0 0 1 0 7M18.8 6a8.5 8.5 0 0 1 0 12"/>
+        <path id="iconAudioMute" d="M22 9l-6 6M16 9l6 6" style="display:none"/>
+      </svg>
+    </button>
+    <button class="dock-btn" id="btnCard" type="button" aria-label="Mở lá thư ông già Noel gửi" title="Mở lá thư">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="5" width="18" height="14" rx="2.5"/>
+        <path d="m3.5 6.5 8.5 6.5 8.5-6.5"/>
+      </svg>
+    </button>
+    <button class="dock-btn" id="btnSpark" type="button" aria-label="Thả pháo sáng lên bầu trời" title="Pháo sáng">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/>
+      </svg>
+    </button>
+    <button class="dock-btn" id="btnReplay" type="button" aria-label="Vẽ lại cây thông từ đầu" title="Xem lại từ đầu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+        <path d="M3 3v5h5"/>
+      </svg>
+    </button>
+  </nav>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Vùng chạm trực tiếp lên lá thư ASCII sau khi ông già Noel thả rơi xuống -->
+  <button class="ascii-letter-hit" id="asciiLetterHit" type="button" aria-label="Chạm vào lá thư ông già Noel vừa thả xuống để mở"></button>
+</main>
+
+<!-- Overlay Phong Bì 3D niêm sáp (mở khi bấm vào lá thư ASCII, có nút X thoát ra) -->
+<div class="env-modal" id="envModal" role="dialog" aria-modal="true" aria-labelledby="envModalTitle">
+  <button class="env-close-btn" id="closeEnvModal" type="button" aria-label="Đóng lá thư">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M18 6L6 18M6 6l12 12"/>
+    </svg>
+  </button>
+
+  <div class="env-modal-head">
+    <h2 id="envModalTitle"><span class="phrase">Giáng Sinh an lành,</span> <span class="recipient" id="envModalRecipient">bé Quỳnh</span></h2>
+  </div>
+
+  <div class="env-stage">
+    <button class="envelope-btn" id="envOpenBtn" type="button" data-state="idle" aria-label="Chạm vào lá thư để bóc niêm phong và đọc lời chúc">
+      <div class="env-shadow" aria-hidden="true"></div>
+      <div class="env-back" aria-hidden="true"></div>
+
+      <div class="env-letter" aria-hidden="true">
+        <div class="env-letter-salutation" id="envLetterTo">Gửi bé Quỳnh,</div>
+        <div class="env-letter-lines"><span></span><span></span><span></span></div>
+      </div>
+
+      <div class="env-front" aria-hidden="true">
+        <svg viewBox="0 0 320 232" preserveAspectRatio="none" fill="none">
+          <path d="M0 0L138 118L0 232Z" fill="#EFE4D2"/>
+          <path d="M320 0L182 118L320 232Z" fill="#EFE4D2"/>
+          <path d="M0 232L134 114C149 101 171 101 186 114L320 232Z" fill="#F6EFE3"/>
+          <path d="M0 232L134 114C149 101 171 101 186 114L320 232" stroke="#D8C9B2" stroke-width="1.5"/>
+        </svg>
+      </div>
+
+      <div class="env-flap-wrap" aria-hidden="true">
+        <div class="env-flap-face">
+          <svg viewBox="0 0 320 135" preserveAspectRatio="none" fill="none">
+            <path d="M0 0H320L178 124C167.5 133 152.5 133 142 124L0 0Z" fill="#F3E9D8"/>
+            <path d="M0 0L142 124C152.5 133 167.5 133 178 124L320 0" stroke="#D5C4AA" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <div class="env-flap-face env-flap-inner">
+          <svg viewBox="0 0 320 135" preserveAspectRatio="none" fill="none">
+            <path d="M2 135H318L178 12C167.5 3 152.5 3 142 12L2 135Z" fill="#E6D9C2"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="env-seal" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="m12 2.8 2.4 5.2 5.7.7-4.2 3.9 1.1 5.6L12 15.4 7 18.2l1.1-5.6-4.2-3.9 5.7-.7L12 2.8Z"/>
+        </svg>
+      </div>
+
+      <div class="env-sparks" id="envSparks" aria-hidden="true"></div>
+    </button>
+  </div>
+
+  <div class="intro-cue">
+    <div class="tap-cue">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="12" cy="12" r="3" fill="currentColor"/>
+        <circle cx="12" cy="12" r="7.5" stroke="currentColor" stroke-width="1.5" opacity="0.6"/>
+      </svg>
+      <span>Chạm vào lá thư để mở</span>
+    </div>
+    <p class="env-modal-sub">Thư tay &amp; phiếu quà ông già Noel vừa thả xuống từ bầu trời.</p>
+  </div>
+</div>
+
+<!-- Sheet Thư Tay & Phiếu Quà trên giấy kem ấm, hỗ trợ kéo 1:1 để đóng -->
+<div class="sheet-backdrop" id="modalBg" aria-hidden="true"></div>
+<div class="sheet-wrap">
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="letterTo">
+    <div class="sheet-handle-zone" id="sheetHandle" aria-hidden="true">
+      <div class="sheet-handle"></div>
+    </div>
+    <div class="sheet-head" id="sheetHead">
+      <div class="tabs-shell" id="tabsShell" role="tablist" aria-label="Nội dung thiệp">
+        <div class="tabs-base">
+          <button class="tab-btn" type="button" role="tab" id="tabBtnLetter" aria-selected="true" data-tab="letter">Thư tay</button>
+          <button class="tab-btn" type="button" role="tab" id="tabBtnGifts" aria-selected="false" data-tab="gifts">Phiếu quà</button>
+        </div>
+        <div class="tabs-active-layer" aria-hidden="true">
+          <span class="tab-btn" id="tabOverlayLetter">Thư tay</span>
+          <span class="tab-btn" id="tabOverlayGifts">Phiếu quà</span>
+        </div>
+      </div>
+      <button class="close-btn" id="closeModal" type="button" aria-label="Đóng thiệp">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6L6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="sheet-scroll" id="sheetScroll">
+      <div class="panes">
+        <div class="pane" id="pane-letter" role="tabpanel" aria-labelledby="tabBtnLetter" data-active="true">
+          <h2 class="letter-to" id="letterTo"></h2>
+          <p class="letter-body" id="letterBody"></p>
+          <div class="letter-sign" id="letterSign">
+            <span class="letter-date" id="letterDate"></span>
+            <span class="letter-from" id="letterFrom"></span>
+          </div>
+        </div>
+
+        <div class="pane" id="pane-gifts" role="tabpanel" aria-labelledby="tabBtnGifts" data-active="false">
+          <p class="gifts-intro" id="giftsIntro">Bóc từng tem niêm phong để mở món quà nhỏ dành riêng cho em bé:</p>
+          <div class="voucher-list" id="giftGrid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Chi Tiết Từng Món Quà (Snow Globe ASCII, Bó Hoa ASCII, Khăn Len, Phiếu Jollibee) -->
+<div class="gift-modal-bg" id="giftModalBg" aria-hidden="true"></div>
+<div class="gift-modal-wrap">
+  <div class="gift-modal" id="giftModal" role="dialog" aria-modal="true" aria-labelledby="giftModalTitle">
+    <div class="gift-modal-head">
+      <div class="gift-modal-meta">
+        <span class="gift-modal-num" id="giftModalNum">01</span>
+        <h3 class="gift-modal-title" id="giftModalTitle"></h3>
+      </div>
+      <button class="gift-close-btn" id="closeGiftModal" type="button" aria-label="Đóng món quà">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6L6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+    <div class="gift-modal-stage" id="giftModalStage"></div>
+    <p class="gift-modal-desc" id="giftModalDesc"></p>
+  </div>
+</div>
+
+<div class="hint" id="hint">Kéo ngang = xoay cây · Chạm trời = pháo sáng · Space = dừng/chạy · R = vẽ lại</div>
+<nav class="dev-fixture-bar" id="devFixtureBar" aria-label="Fixture kiểm thử">
+  <a href="?debug=1&autoplay=1" data-mode="demo">Demo data</a>
+  <a href="?debug=1&autoplay=1&data=worst" data-mode="worst">Worst case</a>
+  <a href="?debug=1&autoplay=1&data=empty" data-mode="empty">Empty</a>
+</nav>
+
+<script src="js/character.js"></script>
+<script src="js/tree-model.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
